@@ -1,0 +1,66 @@
+import flet as ft
+from datetime import datetime
+
+def main(page):
+    page.title = 'Greeting App'
+    greeting = ft.Text("", color=ft.Colors.RED)
+    history_display = ft.Text("History:")
+    
+    name_input = ft.TextField(label="Enter name", expand=True)
+    
+    history = []
+    
+    def show_history(filtered_history=None):
+        items = filtered_history if filtered_history else history
+        history_display.value = "History:\n" + "\n".join(items)
+        page.update()
+    
+    def send_greeting(e):
+        name = name_input.value.strip()
+        
+        if not name:
+            greeting.value = "Enter correct name"
+            greeting.color = ft.Colors.RED
+            page.update()
+            return
+        
+        time_now = datetime.now()
+        greeting_text = f"{time_now.strftime('%H:%M')} - Hello, {name}!"
+        
+        greeting.value = greeting_text
+        greeting.color = ft.Colors.GREEN
+        
+        history.append(greeting_text)
+        if len(history) > 5:
+            history.pop(0)
+        
+        name_input.value = ""
+        show_history()
+    
+    def clear_history(e):
+        history.clear()
+        show_history()
+    
+    def filter_morning(e):
+        morning_greetings = [text for text in history if int(text.split(":")[0]) < 12]
+        show_history(morning_greetings)
+    
+    def filter_evening(e):
+        evening_greetings = [text for text in history if int(text.split(":")[0]) >= 12]
+        show_history(evening_greetings)
+    
+    name_input.on_submit = send_greeting
+    send_btn = ft.ElevatedButton("Send", on_click=send_greeting)
+    clear_btn = ft.IconButton(ft.Icons.DELETE, on_click=clear_history)
+    
+    morning_btn = ft.ElevatedButton("Morning", on_click=filter_morning)
+    evening_btn = ft.ElevatedButton("Evening", on_click=filter_evening)
+    
+    page.add(
+        ft.Row([greeting], alignment=ft.MainAxisAlignment.CENTER),
+        ft.Row([name_input, send_btn, clear_btn]),
+        ft.Row([morning_btn, evening_btn]),
+        history_display
+    )
+
+ft.app(target=main)
